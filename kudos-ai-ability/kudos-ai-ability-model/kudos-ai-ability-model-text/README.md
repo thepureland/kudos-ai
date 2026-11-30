@@ -57,7 +57,7 @@ implementation(project(":kudos-ai-ability:kudos-ai-ability-model:kudos-ai-abilit
 ## 注意事项
 
 - 测试需要 Docker（标注 `@EnabledIfDockerInstalled`，无 Docker 时跳过），首次运行需联网拉取镜像与模型，耗时较长；不需要外部 API key。
-- 自动配置类位于包 `io.kudos.ai.ability.model.text.init`，而 `kudos-context` 的 `ComponentInitializerSelector` 只扫描 `io.kudos.context` / `io.kudos.ability` / `io.kudos.ms`，本模块也没有 `META-INF` 注册文件，按当前代码它不会经 `@EnableKudos` 导入。该类目前不声明 bean，暂无实际影响；日后往里加 bean 时须先解决发现机制。
+- 自动配置类位于包 `io.kudos.ai.ability.model.text.init`，没有 `META-INF` 注册文件，靠 `kudos-context` 的 `ComponentInitializerSelector` 扫描 `io.kudos.ai` 根包经 `@EnableKudos` 导入；搭配的 kudos 版本若尚未包含该扫描根，它不会被导入。
 - 组件名是 `kudos-ability-model-text`，与模块名 `kudos-ai-ability-model-text` 不一致（少了 `ai`）。
 - `test-resources/application.yml` 中的 `spring.ai.ollama.embedding.options.model` 为 `all-minilm:l6-v2`，与枚举的 `all-minilm:33m` 不同；测试运行时由 `@DynamicPropertySource` 覆盖为枚举值。
 - `TextEmbeddingModelEnum` 直接实现 `IEmbeddingModel`，没有 text 专属的 embedding 接口（`-image` 模块有 `IImageEmbeddingModelEnum`）。

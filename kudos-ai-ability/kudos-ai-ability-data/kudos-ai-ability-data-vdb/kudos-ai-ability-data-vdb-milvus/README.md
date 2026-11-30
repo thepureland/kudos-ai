@@ -14,7 +14,7 @@
 | `test-src/io/kudos/ai/ability/data/vdb/milvus/MilvusVectorStoreTest.kt` | 基于 Spring AI `VectorStore` 的端到端用例集合 |
 | `test-resources/application.yml` | 测试用 `spring.ai.vectorstore.milvus.*` 与 Ollama 嵌入模型配置 |
 
-自动配置入口：没有 `META-INF` 注册文件。kudos-context 的 `ComponentInitializerSelector` 只扫描 `io.kudos.context`、`io.kudos.ability`、`io.kudos.ms` 三个根包，而 `MilvusAutoConfiguration` 位于 `io.kudos.ai.ability...`，**不会被该机制扫描到**（见注意事项）。
+自动配置入口：没有 `META-INF` 注册文件；`MilvusAutoConfiguration` 位于 `io.kudos.ai.ability...`，由 kudos-context 的 `ComponentInitializerSelector` 按包扫描导入（扫描根包含 `io.kudos.ai`，需 kudos 含此修正的版本）。
 
 `MilvusVectorStoreTest` 覆盖：`initialize-schema` 自动建 collection、写入与相似检索（`MilvusSearchRequest` 与通用 `SearchRequest`）、字符串表达式与 `FilterExpressionBuilder` DSL 过滤、按 id / 按过滤表达式删除、同 id 替换（delete + add）、`nativeExpression` 覆盖 `filterExpression`、`searchParamsJson`（`nprobe`）、`MilvusVectorStore.getNativeClient()` 获取原生客户端。
 
@@ -57,5 +57,5 @@ implementation(project(":kudos-ai-ability:kudos-ai-ability-data:kudos-ai-ability
 - 测试需要 Docker：`MilvusVectorStoreTest` 标注 `@EnabledIfDockerInstalled`，未安装 Docker 时整类跳过；通过 Testcontainers 以 compose 方式启动 Milvus（`MilvusTestContainer`，使用 `kudos-ai-test-container` 中的 `milvus/docker-compose-milvus.yml`，端口 `19530`，健康检查 `9091/healthz`）以及 Ollama 容器（`OllamaMiniTestContainer`，端口 `11434`），首次运行需拉取镜像及嵌入模型，耗时较长。
 - `MilvusTestContainer` 会以 `@DynamicPropertySource` 覆盖 `spring.ai.vectorstore.milvus.host` / `port`；`OllamaMiniTestContainer` 覆盖嵌入模型名为 `TextEmbeddingModelEnum.ALL_MINILM` 对应的模型，`application.yml` 中的模型名只是本地手跑的默认值。
 - 测试的 `registerProps` 注册的维度键是 `spring.ai.milvus.embedding-dimension`，而 `application.yml` 使用的是 `spring.ai.vectorstore.milvus.embedding-dimension`，前者看起来不会生效；当前测试能对上维度，是因为 yml 中写的值恰与 `ALL_MINILM` 的维度一致。
-- `MilvusAutoConfiguration` 的包名为 `io.kudos.ai.ability.data.vdb.milvus.init`，不在 `ComponentInitializerSelector` 扫描范围内，也没有 `META-INF` 注册；该类目前没有 bean 定义，所以不影响 `VectorStore` 的装配，但组件初始化日志与 `beforeInit` / `afterInit` 不会对它生效。同级 pgvector 模块的包名为 `io.kudos.ability...`，两者不一致。
+- `MilvusAutoConfiguration` 依赖 `ComponentInitializerSelector` 扫描 `io.kudos.ai` 根包才会被导入；搭配的 kudos 版本若尚未包含该扫描根，它的组件初始化不会生效。同级 pgvector 模块的包名为 `io.kudos.ability...`，两者不一致。
 - Milvus 默认 `IVF_FLAT` 索引在小数据量下召回可能很差，测试中通过 `searchParamsJson("{\"nprobe\":64}")` 提高召回；写入后检索有可见性延迟，测试以重试等待非空结果。

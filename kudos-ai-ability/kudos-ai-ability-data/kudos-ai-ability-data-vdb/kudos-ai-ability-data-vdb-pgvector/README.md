@@ -14,7 +14,7 @@
 | `test-src/io/kudos/ability/data/vdb/pgvector/PgVectorTest.kt` | 基于 Spring AI `VectorStore` + `JdbcTemplate` 的端到端用例集合 |
 | `test-resources/application.yml` | 测试用数据源、`spring.ai.vectorstore.pgvector.*` 与 Ollama 嵌入模型配置 |
 
-自动配置入口：没有 `META-INF` 注册文件；`PgVectorAutoConfiguration` 依赖 kudos-context 的 `ComponentInitializerSelector` 按包扫描 `IComponentInitializer` 实现（扫描根包为 `io.kudos.context`、`io.kudos.ability`、`io.kudos.ms`），本类位于 `io.kudos.ability` 下，可被扫描到。
+自动配置入口：没有 `META-INF` 注册文件；`PgVectorAutoConfiguration` 依赖 kudos-context 的 `ComponentInitializerSelector` 按包扫描 `IComponentInitializer` 实现（扫描根包为 `io.kudos.context`、`io.kudos.ability`、`io.kudos.ai`、`io.kudos.ms`），本类位于 `io.kudos.ability` 下，可被扫描到。
 
 `PgVectorTest` 覆盖：pgvector 扩展存在、写入与相似检索、元数据 DSL 过滤、按 id / 按 filter 删除、同 id 替换（delete + add）、批量写入、表结构校验（`embedding` 列为 `vector(维度)`）、SQL 运算符 `<=>` / `<->` 与 `VectorStore` 结果对齐、HNSW 与 IVFFlat 索引创建及 `hnsw.ef_search` / `ivfflat.probes` 调参。
 

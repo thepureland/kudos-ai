@@ -64,5 +64,5 @@ implementation(project(":kudos-ai-ability:kudos-ai-ability-model:kudos-ai-abilit
 - `KOKORO_82M` 底层用 espeak 做音素化，不支持语言代码 `zh`，无法处理中文文本；中文用 `PIPER_ZH_CN_HUAYAN_MEDIUM`。`SURONEK_KOKORO_82M_V1_1_ZH_ONNX` 可能与 speaches 的 OpenAI voice 映射不兼容（详见枚举 KDoc）。
 - 大型 STT 模型对静音音频更容易产生误识别，`maxSilenceMisrecognitionLength` 按模型大小给出容忍上限（10 / 30 / 50 字符）。
 - `fedirz/segmentation_community_1` 在 speaches `0.9.0-rc.3` 下不被支持，已在 `AudioEmbeddingModelEnum` 中注释掉。
-- 自动配置类位于包 `io.kudos.ai.ability.model.audio.init`，而 `kudos-context` 的 `ComponentInitializerSelector` 只扫描 `io.kudos.context` / `io.kudos.ability` / `io.kudos.ms`，本模块也没有 `META-INF` 注册文件，按当前代码它不会经 `@EnableKudos` 导入。该类目前不声明 bean，暂无实际影响。
+- 自动配置类位于包 `io.kudos.ai.ability.model.audio.init`，没有 `META-INF` 注册文件，靠 `kudos-context` 的 `ComponentInitializerSelector` 扫描 `io.kudos.ai` 根包经 `@EnableKudos` 导入；搭配的 kudos 版本若尚未包含该扫描根，它不会被导入。
 - 组件名是 `kudos-ability-model-audio`，与模块名 `kudos-ai-ability-model-audio` 不一致；类名用 `Speech` 而模块名用 `audio`。
